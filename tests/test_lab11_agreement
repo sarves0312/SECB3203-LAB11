@@ -1,0 +1,31 @@
+"""Agreement tests comparing sequence_utils against Biopython."""
+
+import pytest
+from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction
+
+import sequence_utils
+
+
+def test_gc_content_agrees_with_biopython():
+    seq = "ATGCGTACGA"
+    expected_pct = round(float(gc_fraction(Seq(seq))) * 100.0, 2)
+    assert round(sequence_utils.gc_content(seq), 2) == expected_pct
+
+
+def test_reverse_complement_agrees_with_biopython():
+    seq = "ATGCCCGGGTTAA"
+    assert sequence_utils.reverse_complement(seq) == str(Seq(seq).reverse_complement())
+
+
+def test_find_motif_overlap_agrees_with_biopython_count_overlap():
+    seq = "AAAA"
+    motif = "AA"
+    assert len(sequence_utils.find_motif(seq, motif)) == Seq(seq).count_overlap(motif)
+
+
+def test_gc_content_rejects_n_while_biopython_handles_it():
+    seq_with_n = "ATGCNTA"
+    with pytest.raises(ValueError):
+        sequence_utils.gc_content(seq_with_n)
+    assert gc_fraction(Seq(seq_with_n)) >= 0.0
